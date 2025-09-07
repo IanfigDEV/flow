@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Buquê Animado</title>
+  <style>
+    body {
+      background: black;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      color: white;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      margin: 20px 0 10px 0;
+      font-size: clamp(20px, 5vw, 36px); /* responsivo */
+    }
+
+    p {
+      font-size: clamp(14px, 3vw, 20px); /* responsivo */
+      margin-bottom: 10px;
+    }
+
+    canvas {
+      border: 1px solid white;
+      max-width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Buquê pra Isa!</h1>
+  <p>Enquanto eu ainda não posso entregar pessoalmente, entrego virtualmente... kkkkkk</p>
+
+  <canvas id="flowerCanvas" width="800" height="600"></canvas>
+
+  <script>
+  const canvas = document.getElementById("flowerCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let branches = [];
+  let flowers = [];
+  let flowersStatic = [];
+  let drawn = 0;
+  let finished = false;
+  let time = 0;
+
+  // Cria ramos ramificados
+  function createBranches(x, y, length, angle, depth) {
+    if (depth === 0) {
+      flowers.push({ x, y, baseX: x });
+      return;
+    }
+    let x2 = x + length * Math.cos(angle);
+    let y2 = y - length * Math.sin(angle);
+    branches.push({ x1: x, y1: y, x2, y2 });
+    let subBranches = Math.floor(2 + Math.random() * 2);
+    for (let i = 0; i < subBranches; i++) {
+      let newAngle = angle + (Math.random() * 0.8 - 0.4);
+      let newLength = length * (0.6 + Math.random() * 0.3);
+      createBranches(x2, y2, newLength, newAngle, depth - 1);
+    }
+  }
+
+  // Cria o buquê
+  for (let i = 0; i < 6; i++) {
+    let angle = Math.PI / 2 + (Math.random() * 0.6 - 0.3);
+    createBranches(400, 550, 120, angle, 3);
+  }
+
+  function drawBranch(b) {
+    ctx.strokeStyle = "green";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.lineTo(b.x2, b.y2);
+    ctx.stroke();
+  }
+
+  function drawFlower(f, sway = 0) {
+    let x = f.baseX + sway;
+    let y = f.y;
+
+    // pétalas
+    for (let i = 0; i < 6; i++) {
+      let angle = (i / 6) * 2 * Math.PI;
+      let px = x + Math.cos(angle) * 8;
+      let py = y + Math.sin(angle) * 8;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "white";
+      ctx.fill();
+    }
+
+    // centro amarelo
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "yellow";
+    ctx.fill();
+
+    // brilhos suaves
+    for (let i = 0; i < 3; i++) {
+      let bx = x + (Math.random() * 16 - 8);
+      let by = y + (Math.random() * 16 - 8);
+      let radius = Math.random() * 2 + 1;
+      ctx.beginPath();
+      ctx.arc(bx, by, radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.6})`;
+      ctx.fill();
+    }
+  }
+
+  function animate() {
+    if (drawn < branches.length) {
+      drawBranch(branches[drawn]);
+      drawn++;
+      setTimeout(animate, 40);
+    } else if (flowers.length > 0) {
+      let f = flowers.shift();
+      drawFlower(f);
+      flowersStatic.push(f);
+      setTimeout(animate, 120);
+    } else if (!finished) {
+      finished = true;
+      requestAnimationFrame(swayAnimation);
+    }
+  }
+
+  // animação de vento + brilhos
+  function swayAnimation() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // redesenha galhos
+    for (let b of branches) drawBranch(b);
+
+    // flores com leve oscilação e brilhos
+    time += 0.03;
+    for (let f of flowersStatic) {
+      let sway = Math.sin(time + f.y / 50) * 3;
+      drawFlower(f, sway);
+    }
+
+    // texto animado
+    let fontSize = 28 + Math.sin(time * 2) * 4;
+    ctx.font = `${fontSize}px Arial`;
+    ctx.fillStyle = "pink";
+    ctx.textAlign = "center";
+
+    requestAnimationFrame(swayAnimation);
+  }
+
+  animate();
+</script>
+
+</body>
+</html>
