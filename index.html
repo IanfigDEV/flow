@@ -2,163 +2,206 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Buquê Animado</title>
+  <title>Surpresa para Isabella 💚</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap');
+
     body {
-      background: black;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      min-height: 100vh;
       margin: 0;
-      color: white;
+      padding: 0;
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #d0f7ec, #f0fff9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .fase, .container {
+      display: none;
       text-align: center;
-      font-family: Arial, sans-serif;
-      padding: 10px;
-      box-sizing: border-box;
+      padding: 20px;
+      max-width: 700px;
+    }
+
+    .active {
+      display: block;
     }
 
     h1 {
-      margin: 20px 0 10px 0;
-      font-size: clamp(20px, 5vw, 36px); /* responsivo */
+      font-family: 'Pacifico', cursive;
+      font-size: 2.5em;
+      color: #2a7f62;
+      margin-bottom: 20px;
     }
 
     p {
-      font-size: clamp(14px, 3vw, 20px); /* responsivo */
-      margin-bottom: 10px;
+      font-size: 1.2em;
+      color: #444;
+      margin-bottom: 20px;
     }
 
-    canvas {
-      border: 1px solid white;
-      max-width: 100%;
-      height: auto;
+    input {
+      padding: 10px;
+      font-size: 1em;
+      border-radius: 10px;
+      border: 2px solid #2a7f62;
+      outline: none;
+      width: 70%;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #2a7f62;
+      color: white;
+      font-size: 1em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #46a383;
+    }
+
+    .images {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .images img {
+      width: 250px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      transition: transform 0.4s ease;
+    }
+
+    .images img:hover {
+      transform: scale(1.1);
+    }
+
+    .heart {
+      position: fixed;
+      color: #ff6b81;
+      font-size: 24px;
+      animation: float 8s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes float {
+      from { transform: translateY(100vh) scale(1); opacity: 1; }
+      to { transform: translateY(-10vh) scale(0.5); opacity: 0; }
     }
   </style>
 </head>
 <body>
-  <h1>Buquê pra Isa!</h1>
-  <p>Enquanto eu ainda não posso entregar pessoalmente, entrego virtualmente... kkkkkk</p>
+  <!-- Fase 1 -->
+  <div id="fase1" class="fase active">
+    <h1>Primeira Fase 🔑</h1>
+    <p>Qual é o seu nome?</p>
+    <input type="text" id="nome" placeholder="Digite aqui...">
+    <br>
+    <button onclick="checkNome()">Enviar</button>
+  </div>
 
-  <canvas id="flowerCanvas" width="800" height="600"></canvas>
+  <!-- Fase 2 -->
+  <div id="fase2" class="fase">
+    <h1>Segunda Fase 🎯</h1>
+    <p>Quantos anos você tem?</p>
+    <input type="number" id="idade" placeholder="Digite aqui...">
+    <br>
+    <button onclick="checkIdade()">Enviar</button>
+  </div>
+
+  <!-- Fase 3 -->
+  <div id="fase3" class="fase">
+    <h1>Última Fase 📘</h1>
+    <p>Qual curso você está fazendo?</p>
+    <input type="text" id="curso" placeholder="Digite aqui...">
+    <br>
+    <button onclick="checkCurso()">Enviar</button>
+  </div>
+
+  <!-- Final -->
+  <div id="final" class="fase">
+    <h1>🥳 Parabéns!</h1>
+    <p>Quer ver seu presentinho?</p>
+    <button onclick="mostrarPresente()">Sim 💚</button>
+  </div>
+
+  <!-- Presente -->
+  <div id="presente" class="container">
+    <h1>💚 Feliz Dia do Fisioterapeuta 💚</h1>
+    <p>
+        Um jeitin diferente de falar feliz dia da Fisioterapia pra minha estudante de fisio preferida!😅
+        Espero que tu tenha gostado, presentiei tu e ainda por cima estudei programação kkkkkk, espero que
+         eu esteja conseguindo te mostrar, aos poucos, que ainda existem homens que sabem valorizar e cuidar de uma mulher incrível como você ✨.
+        Se esse site tirou um sorrisinho de você ja valeu cada código.
+    </p>
+
+    
+  </div>
 
   <script>
-  const canvas = document.getElementById("flowerCanvas");
-  const ctx = canvas.getContext("2d");
-
-  let branches = [];
-  let flowers = [];
-  let flowersStatic = [];
-  let drawn = 0;
-  let finished = false;
-  let time = 0;
-
-  // Cria ramos ramificados
-  function createBranches(x, y, length, angle, depth) {
-    if (depth === 0) {
-      flowers.push({ x, y, baseX: x });
-      return;
-    }
-    let x2 = x + length * Math.cos(angle);
-    let y2 = y - length * Math.sin(angle);
-    branches.push({ x1: x, y1: y, x2, y2 });
-    let subBranches = Math.floor(2 + Math.random() * 2);
-    for (let i = 0; i < subBranches; i++) {
-      let newAngle = angle + (Math.random() * 0.8 - 0.4);
-      let newLength = length * (0.6 + Math.random() * 0.3);
-      createBranches(x2, y2, newLength, newAngle, depth - 1);
-    }
-  }
-
-  // Cria o buquê
-  for (let i = 0; i < 6; i++) {
-    let angle = Math.PI / 2 + (Math.random() * 0.6 - 0.3);
-    createBranches(400, 550, 120, angle, 3);
-  }
-
-  function drawBranch(b) {
-    ctx.strokeStyle = "green";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(b.x1, b.y1);
-    ctx.lineTo(b.x2, b.y2);
-    ctx.stroke();
-  }
-
-  function drawFlower(f, sway = 0) {
-    let x = f.baseX + sway;
-    let y = f.y;
-
-    // pétalas
-    for (let i = 0; i < 6; i++) {
-      let angle = (i / 6) * 2 * Math.PI;
-      let px = x + Math.cos(angle) * 8;
-      let py = y + Math.sin(angle) * 8;
-      ctx.beginPath();
-      ctx.arc(px, py, 5, 0, Math.PI * 2);
-      ctx.fillStyle = "white";
-      ctx.fill();
+    // Fase 1
+    function checkNome() {
+      const nome = document.getElementById("nome").value.trim();
+      if (nome.toLowerCase() === "isabella") {
+        alert("Ops! Coloque também o sobrenome 😉");
+      } else if (nome.toLowerCase() === "isabella muner") {
+        document.getElementById("fase1").classList.remove("active");
+        document.getElementById("fase2").classList.add("active");
+      } else {
+        alert("Nome incorreto! Tente novamente.");
+      }
     }
 
-    // centro amarelo
-    ctx.beginPath();
-    ctx.arc(x, y, 6, 0, Math.PI * 2);
-    ctx.fillStyle = "yellow";
-    ctx.fill();
-
-    // brilhos suaves
-    for (let i = 0; i < 3; i++) {
-      let bx = x + (Math.random() * 16 - 8);
-      let by = y + (Math.random() * 16 - 8);
-      let radius = Math.random() * 2 + 1;
-      ctx.beginPath();
-      ctx.arc(bx, by, radius, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.6})`;
-      ctx.fill();
-    }
-  }
-
-  function animate() {
-    if (drawn < branches.length) {
-      drawBranch(branches[drawn]);
-      drawn++;
-      setTimeout(animate, 40);
-    } else if (flowers.length > 0) {
-      let f = flowers.shift();
-      drawFlower(f);
-      flowersStatic.push(f);
-      setTimeout(animate, 120);
-    } else if (!finished) {
-      finished = true;
-      requestAnimationFrame(swayAnimation);
-    }
-  }
-
-  // animação de vento + brilhos
-  function swayAnimation() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // redesenha galhos
-    for (let b of branches) drawBranch(b);
-
-    // flores com leve oscilação e brilhos
-    time += 0.03;
-    for (let f of flowersStatic) {
-      let sway = Math.sin(time + f.y / 50) * 3;
-      drawFlower(f, sway);
+    // Fase 2
+    function checkIdade() {
+      const idade = document.getElementById("idade").value.trim();
+      if (idade === "19") {
+        document.getElementById("fase2").classList.remove("active");
+        document.getElementById("fase3").classList.add("active");
+      } else {
+        alert("Idade incorreta! Tente de novo 😅");
+      }
     }
 
-    // texto animado
-    let fontSize = 28 + Math.sin(time * 2) * 4;
-    ctx.font = `${fontSize}px Arial`;
-    ctx.fillStyle = "pink";
-    ctx.textAlign = "center";
+    // Fase 3
+    function checkCurso() {
+      const curso = document.getElementById("curso").value.trim().toLowerCase();
+      if (curso === "fisioterapia") {
+        document.getElementById("fase3").classList.remove("active");
+        document.getElementById("final").classList.add("active");
+      } else {
+        alert("Curso incorreto! 🤭");
+      }
+    }
 
-    requestAnimationFrame(swayAnimation);
-  }
+    // Mostrar presente
+    function mostrarPresente() {
+      document.getElementById("final").classList.remove("active");
+      document.getElementById("presente").classList.add("active");
+    }
 
-  animate();
-</script>
-
+    // Corações animados
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "❤";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = Math.random() * 20 + 15 + "px";
+      heart.style.animationDuration = Math.random() * 3 + 5 + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => { heart.remove(); }, 8000);
+    }
+    setInterval(createHeart, 500);
+  </script>
 </body>
 </html>
